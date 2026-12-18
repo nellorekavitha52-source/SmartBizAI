@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block auth %}
+<div class="auth">
+  <section class="auth-hero">
+    <div class="brand"><span class="logo">S</span><strong>SmartBiz</strong></div>
+    <h2>Run your whole business from one dashboard.</h2>
+    <p>Billing, inventory, customers and reports, stored privately on your own computer.</p>
+  </section>
+  <section class="auth-panel">{% block form %}{% endblock %}</section>
+</div>
+{% endblock %}

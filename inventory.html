@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty, stock, modal_head, modal_foot %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<section class="stats">
+  <div class="card stat"><span class="stat-icon indigo">{{ icon('layers') }}</span><div><small>Units in stock</small><strong>{{ units }}</strong></div></div>
+  <div class="card stat"><span class="stat-icon green">{{ icon('money') }}</span><div><small>Stock value (at selling price)</small><strong>{{ value|money }}</strong></div></div>
+  <div class="card stat"><span class="stat-icon amber">{{ icon('alert') }}</span><div><small>Low stock</small><strong>{{ low }}</strong></div></div>
+  <div class="card stat"><span class="stat-icon pink">{{ icon('x') }}</span><div><small>Out of stock</small><strong>{{ out }}</strong></div></div>
+</section>
+{% if low or out %}<div class="alert">{{ icon('alert') }}<span>{{ low + out }} product(s) need restocking.</span></div>{% endif %}
+<div class="card">
+  <div class="card-head"><h2>Live stock <span class="live-dot" title="Refreshes every 5 seconds"></span></h2>
+    <label class="search">{{ icon('search') }}<input type="search" placeholder="Search stock" data-filter="#stock-table" aria-label="Search stock"></label></div>
+  {% if products %}
+  <div class="table-wrap"><table id="stock-table" data-latest="{{ history[0].id if history else 0 }}">
+    <thead><tr><th>Product</th><th class="num">In stock</th><th class="num">Alert at</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for p in products %}
+    <tr data-search="{{ (p.name ~ ' ' ~ p.sku)|lower }}">
+      <td data-label="Product"><strong>{{ p.name }}</strong></td>
+      <td data-label="In stock" class="num">{{ p.quantity }}</td>
+      <td data-label="Alert at" class="num">{{ p.low_stock }}</td>
+      <td data-label="Status">{{ stock(p) }}</td>
+      <td class="actions"><button class="btn small" data-open="#stock-modal" data-title="Update stock: {{ p.name }}" data-values='{{ {"product_id": p.id}|tojson }}'>Update stock</button></td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="muted center no-match" hidden>No matching products.</p>
+  {% else %}{{ empty('Add products to start tracking stock.') }}{% endif %}
+</div>
+<div class="card">
+  <h2>Stock update history</h2>
+  {% if history %}
+  <div class="table-wrap scroll"><table>
+    <thead><tr><th>Date</th><th>Product</th><th>Reason</th><th>Note</th><th class="num">Change</th><th class="num">Balance</th></tr></thead>
+    <tbody>{% for m in history %}
+    <tr><td data-label="Date">{{ m.created_at|nicedate }}</td><td data-label="Product">{{ m.product }}</td>
+      <td data-label="Reason">{{ m.reason }}</td><td data-label="Note">{{ m.note or '—' }}</td>
+      <td data-label="Change" class="num {{ 'up' if m.change > 0 else 'down' }}">{{ '%+d'|format(m.change) }}</td>
+      <td data-label="Balance" class="num">{{ m.balance }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">No stock changes yet.</p>{% endif %}
+</div>
+<dialog id="stock-modal"><form method="post" action="{{ url_for('inventory.adjust') }}" data-ajax>
+  {{ modal_head('Update stock') }}
+  <input type="hidden" name="product_id">
+  <label>Action<select name="mode"><option value="add">Add stock (restock)</option><option value="remove">Remove stock</option><option value="set">Set exact count</option></select></label>
+  <label>Quantity *<input name="amount" type="number" min="0" max="1000000" step="1" required></label>
+  <label>Note<input name="note" maxlength="200" placeholder="Supplier, damage, stock take…"></label>
+  {{ modal_foot('Update stock') }}
+</form></dialog>
+{% endblock %}

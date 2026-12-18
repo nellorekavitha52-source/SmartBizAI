@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty, invoice_table %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <label class="search">{{ icon('search') }}<input type="search" placeholder="Search invoice or customer" data-filter="#invoice-table" aria-label="Search invoices"></label>
+  <div class="spacer"></div><a class="btn primary" href="{{ url_for('billing.new') }}">{{ icon('plus') }} New bill</a>
+</div>
+<div class="card">{% if invoices %}{{ invoice_table(invoices) }}<p class="muted center no-match" hidden>No matching invoices.</p>{% else %}{{ empty('No invoices yet.') }}{% endif %}</div>
+{% endblock %}

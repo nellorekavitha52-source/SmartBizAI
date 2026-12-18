@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty, invoice_table %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="toolbar"><p class="muted">Hello, {{ user.name }}. Today's revenue: <strong data-stat="today">{{ stats.today }}</strong></p><div class="spacer"></div>
+  <a class="btn primary" href="{{ url_for('billing.new') }}">{{ icon('plus') }} New bill</a></div>
+<section class="stats" id="live-stats">
+  {% for key, label, ic, tone, link in [('revenue','Total Revenue','money','indigo','reports.index'), ('sales','Total Sales','receipt','green','billing.history'),
+       ('products','Total Products','box','amber','products.index'), ('customers','Total Customers','users','pink','customers.index')] %}
+  <a class="card stat" href="{{ url_for(link) }}">
+    <span class="stat-icon {{ tone }}">{{ icon(ic) }}</span>
+    <div><small>{{ label }}</small><strong data-stat="{{ key }}">{{ stats[key] }}</strong></div>
+  </a>
+  {% endfor %}
+</section>
+<section class="grid-2-1">
+  <div class="card"><h2>Revenue, last 14 days</h2><div class="chart"><canvas data-chart="revenue"></canvas></div></div>
+  <div class="card"><h2>Best sellers, 30 days</h2><div class="chart"><canvas data-chart="top"></canvas></div></div>
+</section>
+<section class="grid-2-1">
+  <div class="card"><div class="card-head"><h2>Recent transactions</h2><a href="{{ url_for('billing.history') }}">View all</a></div>
+    {% if recent %}{{ invoice_table(recent) }}{% else %}{{ empty('No sales yet. Create your first bill.') }}{% endif %}</div>
+  <div class="card"><div class="card-head"><h2>Low stock alerts</h2><a href="{{ url_for('inventory.index') }}">Inventory</a></div>
+    {% for p in low %}<div class="row-item"><span>{{ p.name }}</span><span class="badge {{ 'danger' if p.quantity == 0 else 'warn' }}">{{ p.quantity }} left</span></div>
+    {% else %}<p class="muted">No low stock alerts.</p>{% endfor %}</div>
+</section>
+{% endblock %}
+{% block scripts %}{% include 'chart_scripts.html' %}{% endblock %}

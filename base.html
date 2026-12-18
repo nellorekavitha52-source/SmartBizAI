@@ -1,0 +1,48 @@
+{% from 'macros.html' import icon %}
+<!doctype html>
+<html lang="en" data-theme="{{ biz.theme if biz else 'light' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{% endblock %} · SmartBiz</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% if user %}
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><span class="logo">S</span><div><strong>SmartBiz</strong><small>{{ biz.business_name }}</small></div></div>
+  <nav>
+    {% for endpoint, label, ic in [
+      ('dashboard.index','Dashboard','home'), ('billing.new','New Bill','receipt'), ('billing.history','Invoices','file'),
+      ('products.index','Products','box'), ('inventory.index','Inventory','layers'), ('customers.index','Customers','users'),
+      ('reports.index','Sales Reports','report'), ('reports.analytics','Analytics','chart'), ('settings.index','Settings','settings')] %}
+    <a href="{{ url_for(endpoint) }}" class="{{ 'active' if request.endpoint == endpoint }}">{{ icon(ic) }}<span>{{ label }}</span></a>
+    {% endfor %}
+  </nav>
+  <form method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="nav-logout">{{ icon('logout') }}<span>Log out</span></button>
+  </form>
+</aside>
+<div class="backdrop" id="backdrop"></div>
+<div class="main">
+  <header class="topbar">
+    <button class="btn icon-btn menu-btn" id="menu-btn" aria-label="Open menu">{{ icon('menu') }}</button>
+    <h1>{{ self.title() }}</h1>
+    <div class="spacer"></div>
+    <button class="btn icon-btn" id="theme-btn" aria-label="Toggle dark mode" title="Toggle dark mode">{{ icon('moon') }}</button>
+    <a class="avatar" href="{{ url_for('settings.index') }}" title="{{ user.name }}">{{ user.name[:1]|upper }}</a>
+  </header>
+  <main class="content">{% block content %}{% endblock %}</main>
+</div>
+{% else %}
+{% block auth %}{% endblock %}
+{% endif %}
+<div class="toasts" id="toasts" aria-live="polite">
+  {% for message in get_flashed_messages() %}<div class="toast">{{ message }}</div>{% endfor %}
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

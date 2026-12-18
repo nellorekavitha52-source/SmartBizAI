@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, status %}
+{% block title %}{{ inv.seq|invno }}{% endblock %}
+{% block content %}
+<div class="toolbar no-print">
+  <a class="btn" href="{{ url_for('billing.history') }}">All invoices</a><div class="spacer"></div>
+  {% if inv.status == 'paid' %}<button class="btn danger" data-post="{{ url_for('billing.void', invoice_id=inv.id) }}" data-confirm="Void this invoice? Stock will be restored and it will leave your sales totals.">Void invoice</button>{% endif %}
+  <button class="btn" data-print>Print</button>
+  <a class="btn primary" href="{{ url_for('billing.download', invoice_id=inv.id) }}">{{ icon('download') }} Download PDF</a>
+</div>
+<div class="card invoice">
+  <div class="invoice-head">
+    <div><h2>{{ biz.business_name }}</h2><p class="muted pre">{{ biz.address }}</p><p class="muted">{{ biz.phone }} {{ biz.email }}</p>{% if biz.tax_id %}<p class="muted">Tax ID: {{ biz.tax_id }}</p>{% endif %}</div>
+    <div class="right"><h2>{{ inv.seq|invno }}</h2>{{ status(inv.status) }}<p class="muted">{{ inv.created_at|nicedate }}<br>Paid by {{ inv.payment_method }}</p></div>
+  </div>
+  <p><small class="muted">BILL TO</small><br><strong>{{ inv.customer_name }}</strong> {{ inv.customer_phone }}</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead>
+    <tbody>{% for i in items %}<tr><td data-label="Item">{{ i.product_name }}</td><td data-label="Qty" class="num">{{ i.quantity }}</td>
+      <td data-label="Unit price" class="num">{{ i.unit_price_cents|money }}</td><td data-label="Amount" class="num">{{ i.line_total_cents|money }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <dl class="totals narrow"><dt>Subtotal</dt><dd>{{ inv.subtotal_cents|money }}</dd><dt>Tax ({{ inv.tax_bp|pct }})</dt><dd>{{ inv.tax_cents|money }}</dd>
+    <dt class="grand">Total</dt><dd class="grand">{{ inv.total_cents|money }}</dd></dl>
+  <p class="muted">{{ biz.invoice_note }}</p>
+</div>
+{% endblock %}

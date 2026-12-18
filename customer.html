@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty, invoice_table, customer_fields, modal_head, modal_foot %}
+{% block title %}{{ c.name }}{% endblock %}
+{% block content %}
+<div class="toolbar"><a class="btn" href="{{ url_for('customers.index') }}">All customers</a><div class="spacer"></div>
+  <button class="btn" data-open="#customer-modal">{{ icon('edit') }} Edit</button>
+  <a class="btn primary" href="{{ url_for('billing.new', customer=c.id) }}">{{ icon('plus') }} New bill</a></div>
+<section class="stats">
+  <div class="card stat"><span class="stat-icon indigo">{{ icon('receipt') }}</span><div><small>Orders</small><strong>{{ orders }}</strong></div></div>
+  <div class="card stat"><span class="stat-icon green">{{ icon('money') }}</span><div><small>Total spent</small><strong>{{ spent|money }}</strong></div></div>
+</section>
+<div class="card"><p><strong>Phone:</strong> {{ c.phone or '—' }} &nbsp; <strong>Email:</strong> {{ c.email or '—' }}</p><p class="pre"><strong>Address:</strong> {{ c.address or '—' }}</p></div>
+<div class="card"><h2>Purchase history</h2>{% if invoices %}{{ invoice_table(invoices, false) }}{% else %}{{ empty('No purchases yet.') }}{% endif %}</div>
+<dialog id="customer-modal"><form method="post" action="{{ url_for('customers.update', customer_id=c.id) }}" data-ajax>
+  {{ modal_head('Edit customer') }}<input type="hidden" name="next" value="detail">{{ customer_fields(c) }}{{ modal_foot('Save customer') }}
+</form></dialog>
+{% endblock %}

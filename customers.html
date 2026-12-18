@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty, customer_fields, modal_head, modal_foot %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <label class="search">{{ icon('search') }}<input type="search" placeholder="Search name, phone or email" data-filter="#customer-table" aria-label="Search customers"></label>
+  <div class="spacer"></div>
+  <button class="btn primary" data-open="#customer-modal" data-title="Add customer" data-action="{{ url_for('customers.create') }}">{{ icon('plus') }} Add customer</button>
+</div>
+<div class="card">
+{% if customers %}
+<div class="table-wrap"><table id="customer-table">
+  <thead><tr><th>Customer</th><th>Phone</th><th>Email</th><th class="num">Orders</th><th class="num">Spent</th><th></th></tr></thead>
+  <tbody>{% for c in customers %}
+  <tr data-search="{{ (c.name ~ ' ' ~ c.phone ~ ' ' ~ c.email)|lower }}">
+    <td data-label="Customer"><a href="{{ url_for('customers.detail', customer_id=c.id) }}"><strong>{{ c.name }}</strong></a></td>
+    <td data-label="Phone">{{ c.phone or '—' }}</td><td data-label="Email">{{ c.email or '—' }}</td>
+    <td data-label="Orders" class="num">{{ c.orders }}</td><td data-label="Spent" class="num">{{ c.spent|money }}</td>
+    <td class="actions">
+      <a class="btn icon-btn" title="Purchase history" aria-label="Purchase history" href="{{ url_for('customers.detail', customer_id=c.id) }}">{{ icon('eye') }}</a>
+      <button class="btn icon-btn" title="Edit" aria-label="Edit {{ c.name }}" data-open="#customer-modal" data-title="Edit customer" data-action="{{ url_for('customers.update', customer_id=c.id) }}"
+        data-values='{{ {"name": c.name, "phone": c.phone, "email": c.email, "address": c.address}|tojson }}'>{{ icon('edit') }}</button>
+      <button class="btn icon-btn danger" title="Delete" aria-label="Delete {{ c.name }}" data-post="{{ url_for('customers.delete', customer_id=c.id) }}" data-confirm="Delete “{{ c.name }}”? Past invoices are kept.">{{ icon('trash') }}</button>
+    </td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+<p class="muted center no-match" hidden>No matching customers.</p>
+{% else %}{{ empty('No customers yet.') }}{% endif %}
+</div>
+<dialog id="customer-modal"><form method="post" data-ajax>
+  {{ modal_head('Customer') }}{{ customer_fields() }}{{ modal_foot('Save customer') }}
+</form></dialog>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty, customer_fields, modal_head, modal_foot %}
+{% block title %}New Bill{% endblock %}
+{% block content %}
+{% if not products %}<div class="card">{{ empty('You need at least one product before billing.') }}<p class="center"><a class="btn primary" href="{{ url_for('products.index') }}">Add products</a></p></div>
+{% else %}
+<form id="bill-form" class="grid-2-1" data-url="{{ url_for('billing.create') }}">
+  <div class="card">
+    <h2>Items</h2>
+    <div class="add-line">
+      <label class="search">{{ icon('search') }}<input type="search" id="product-search" placeholder="Filter products" aria-label="Filter products"></label>
+      <select id="product-select" aria-label="Product"></select>
+      <input id="product-qty" type="number" min="1" step="1" value="1" aria-label="Quantity">
+      <button type="button" class="btn primary" id="add-item">{{ icon('plus') }} Add</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Product</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Amount</th><th></th></tr></thead>
+      <tbody id="cart"></tbody>
+    </table></div>
+    <p class="muted center" id="cart-empty">No items added yet.</p>
+  </div>
+  <div class="card summary">
+    <h2>Bill details</h2>
+    <label>Customer<select name="customer_id"><option value="">Walk-in Customer</option>
+      {% for c in customers %}<option value="{{ c.id }}" {{ 'selected' if c.id == preselect }}>{{ c.name }}{{ ' · ' ~ c.phone if c.phone }}</option>{% endfor %}</select></label>
+    <button type="button" class="btn small" data-open="#customer-modal">{{ icon('plus') }} New customer</button>
+    <label>Tax rate (%)<input name="tax_rate" type="number" min="0" max="100" step="0.01" required value="{{ '%g'|format(biz.tax_bp / 100) }}"></label>
+    <label>Payment method<select name="payment_method">{% for m in payment_methods %}<option>{{ m }}</option>{% endfor %}</select></label>
+    <dl class="totals"><dt>Subtotal</dt><dd id="subtotal"></dd><dt>Tax</dt><dd id="tax"></dd><dt class="grand">Total</dt><dd class="grand" id="total"></dd></dl>
+    <p class="form-error" role="alert"></p>
+    <button class="btn primary block" id="create-bill">{{ icon('receipt') }} Create bill</button>
+  </div>
+</form>
+<dialog id="customer-modal"><form method="post" action="{{ url_for('customers.create') }}" data-ajax>
+  {{ modal_head('New customer') }}<input type="hidden" name="next" value="billing">
+  {{ customer_fields() }}{{ modal_foot('Save customer') }}
+</form></dialog>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if products %}
+<script type="application/json" id="bill-data">{{ {'products': products, 'symbol': currencies[biz.currency], 'indian': biz.currency == 'INR', 'user': user.id}|tojson }}</script>
+<script src="{{ url_for('static', filename='js/billing.js') }}"></script>
+{% endif %}{% endblock %}

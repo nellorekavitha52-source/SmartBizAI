@@ -1,0 +1,15 @@
+{% extends 'auth_layout.html' %}
+{% block title %}Sign up{% endblock %}
+{% block form %}
+<form class="auth-card" method="post" action="{{ url_for('auth.signup') }}" data-ajax>
+  <h1>Create your account</h1><p class="muted">Set up an admin login for your business.</p>
+  <label>Your name<input name="name" required maxlength="80" autocomplete="name"></label>
+  <label>Business name<input name="business_name" required maxlength="80" autocomplete="organization"></label>
+  <label>Email<input name="email" type="email" required maxlength="120" autocomplete="username"></label>
+  <label>Password<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"><small>At least 8 characters, with a letter and a number.</small></label>
+  <label>Confirm password<input name="confirm" type="password" required minlength="8" autocomplete="new-password"></label>
+  <p class="form-error" role="alert"></p>
+  <button class="btn primary block">Create account</button>
+  <p class="muted center">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</form>
+{% endblock %}

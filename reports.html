@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty, invoice_table %}
+{% block title %}Sales Reports{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div class="tabs">{% for key, label in [('daily','Daily'),('weekly','Weekly'),('monthly','Monthly'),('revenue','Revenue')] %}
+    <a href="{{ url_for('reports.index', period=key) }}" class="{{ 'active' if r.period == key }}">{{ label }}</a>{% endfor %}</div>
+  <form method="get" class="inline-form">
+    <input type="hidden" name="period" value="{{ r.period }}">
+    {% if r.period == 'revenue' %}
+      <label>From<input type="date" name="from" value="{{ r.start.isoformat() }}" required></label>
+      <label>To<input type="date" name="to" value="{{ r.end.isoformat() }}" required></label>
+    {% else %}<label>Date<input type="date" name="date" value="{{ r.anchor.isoformat() }}" required></label>{% endif %}
+    <button class="btn">Show</button>
+  </form>
+  <div class="spacer"></div>
+  <a class="btn primary" href="{{ url_for('reports.download', period=r.period, date=r.anchor.isoformat(), **{'from': r.start.isoformat(), 'to': r.end.isoformat()}) }}">{{ icon('download') }} Download PDF</a>
+</div>
+<h2>{{ r.title }} <span class="muted">{{ r.label }}</span></h2>
+<section class="stats">
+  <div class="card stat"><span class="stat-icon indigo">{{ icon('money') }}</span><div><small>Revenue (incl. tax)</small><strong>{{ r.summary.revenue|money }}</strong></div></div>
+  <div class="card stat"><span class="stat-icon green">{{ icon('receipt') }}</span><div><small>Sales</small><strong>{{ r.summary.sales }}</strong></div></div>
+  <div class="card stat"><span class="stat-icon amber">{{ icon('box') }}</span><div><small>Units sold</small><strong>{{ r.summary.units }}</strong></div></div>
+  <div class="card stat"><span class="stat-icon pink">{{ icon('file') }}</span><div><small>Tax collected</small><strong>{{ r.summary.tax|money }}</strong></div></div>
+</section>
+{% if r.series|length > 1 %}
+<div class="card"><h2>Revenue breakdown</h2><div class="table-wrap scroll"><table>
+  <thead><tr><th>Period</th><th class="num">Sales</th><th class="num">Tax</th><th class="num">Revenue</th></tr></thead>
+  <tbody>{% for x in r.series %}<tr><td data-label="Period">{{ x.label }}</td><td data-label="Sales" class="num">{{ x.sales }}</td><td data-label="Tax" class="num">{{ x.tax|money }}</td><td data-label="Revenue" class="num">{{ x.revenue|money }}</td></tr>{% endfor %}</tbody>
+</table></div></div>{% endif %}
+<div class="card"><h2>Transactions</h2>{% if r.invoices %}{{ invoice_table(r.invoices) }}{% else %}{{ empty('No sales in this period.') }}{% endif %}</div>
+{% endblock %}

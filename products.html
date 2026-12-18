@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty, stock, modal_head, modal_foot %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <label class="search">{{ icon('search') }}<input type="search" placeholder="Search name or SKU" data-filter="#product-table" aria-label="Search products"></label>
+  <select data-filter-category="#product-table" aria-label="Filter by category"><option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}<option value="none">Uncategorised</option></select>
+  <div class="spacer"></div>
+  <button class="btn" data-open="#category-modal">Categories</button>
+  <button class="btn primary" data-open="#product-modal" data-title="Add product" data-action="{{ url_for('products.create') }}">{{ icon('plus') }} Add product</button>
+</div>
+<div class="card">
+{% if products %}
+<div class="table-wrap"><table id="product-table">
+  <thead><tr><th>Product</th><th>Category</th><th class="num">Price</th><th class="num">Quantity</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for p in products %}
+  <tr data-search="{{ (p.name ~ ' ' ~ p.sku)|lower }}" data-category="{{ p.category_id or 'none' }}">
+    <td data-label="Product"><div><strong>{{ p.name }}</strong>{% if p.sku %}<small class="muted">{{ p.sku }}</small>{% endif %}</div></td>
+    <td data-label="Category">{{ p.category or '—' }}</td>
+    <td data-label="Price" class="num">{{ p.price_cents|money }}</td>
+    <td data-label="Quantity" class="num">{{ p.quantity }}</td>
+    <td data-label="Status">{{ stock(p) }}</td>
+    <td class="actions">
+      <button class="btn icon-btn" title="Edit" aria-label="Edit {{ p.name }}" data-open="#product-modal" data-title="Edit product"
+        data-action="{{ url_for('products.update', product_id=p.id) }}"
+        data-values='{{ {"name": p.name, "sku": p.sku, "price": p.price_cents|decimal, "quantity": p.quantity, "original_quantity": p.quantity, "low_stock": p.low_stock, "category_id": p.category_id or ""}|tojson }}'>{{ icon('edit') }}</button>
+      <button class="btn icon-btn danger" title="Delete" aria-label="Delete {{ p.name }}" data-post="{{ url_for('products.delete', product_id=p.id) }}" data-confirm="Delete “{{ p.name }}”? Past invoices are kept.">{{ icon('trash') }}</button>
+    </td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+<p class="muted center no-match" hidden>No matching products.</p>
+{% else %}{{ empty('No products yet. Add your first product.') }}{% endif %}
+</div>
+
+<dialog id="product-modal"><form method="post" data-ajax>
+  {{ modal_head('Product') }}
+  <input type="hidden" name="original_quantity" value="0">
+  <label>Product name *<input name="name" required maxlength="120"></label>
+  <div class="grid2">
+    <label>SKU / code<input name="sku" maxlength="40"></label>
+    <label>Category<select name="category_id"><option value="">Uncategorised</option>{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+    <label>Price ({{ currencies[biz.currency]|trim }}) *<input name="price" type="number" min="0" max="10000000" step="0.01" required></label>
+    <label>Quantity *<input name="quantity" type="number" min="0" max="1000000" step="1" required></label>
+    <label>Low stock alert at *<input name="low_stock" type="number" min="0" max="1000000" step="1" required value="5"></label>
+  </div>
+  {{ modal_foot('Save product') }}
+</form></dialog>
+
+<dialog id="category-modal">
+  {{ modal_head('Categories') }}
+  <div class="modal-body">
+    {% for c in categories %}<div class="row-item"><span>{{ c.name }} <small class="muted">({{ c.count }})</small></span>
+      <button class="btn icon-btn danger" aria-label="Delete {{ c.name }}" data-post="{{ url_for('products.delete_category', category_id=c.id) }}" data-confirm="Delete category “{{ c.name }}”? Its products stay, uncategorised.">{{ icon('trash') }}</button></div>
+    {% else %}<p class="muted">No categories yet.</p>{% endfor %}
+  </div>
+  <form method="post" action="{{ url_for('products.add_category') }}" data-ajax>
+    <label>New category<input name="name" required maxlength="50"></label>
+    {{ modal_foot('Add category') }}
+  </form>
+</dialog>
+{% endblock %}

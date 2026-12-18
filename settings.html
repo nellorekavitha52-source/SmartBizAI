@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<section class="grid-2-1">
+<form class="card" method="post" action="{{ url_for('settings.save') }}" data-ajax>
+  <h2>Business details</h2>
+  <label>Business name *<input name="business_name" required maxlength="80" value="{{ biz.business_name }}"></label>
+  <label>Address<textarea name="address" rows="2" maxlength="300">{{ biz.address }}</textarea></label>
+  <div class="grid2">
+    <label>Phone<input name="phone" type="tel" maxlength="20" pattern="\+?[0-9 \(\)\-]{6,20}" value="{{ biz.phone }}"></label>
+    <label>Email<input name="email" type="email" maxlength="120" value="{{ biz.email }}"></label>
+    <label>Tax ID / GSTIN<input name="tax_id" maxlength="40" value="{{ biz.tax_id }}"></label>
+    <label>Default tax rate (%)<input name="tax_rate" type="number" min="0" max="100" step="0.01" required value="{{ '%g'|format(biz.tax_bp / 100) }}"></label>
+    <label>Currency<select name="currency">{% for code, sym in currencies.items() %}<option value="{{ code }}" {{ 'selected' if biz.currency == code }}>{{ code }} ({{ sym|trim }})</option>{% endfor %}</select><small>Changes the symbol only; amounts are not converted.</small></label>
+    <label>Theme<select name="theme"><option value="light" {{ 'selected' if biz.theme == 'light' }}>Light</option><option value="dark" {{ 'selected' if biz.theme == 'dark' }}>Dark</option></select></label>
+  </div>
+  <label>Invoice footer note<input name="invoice_note" maxlength="200" value="{{ biz.invoice_note }}"></label>
+  <p class="form-error" role="alert"></p><button class="btn primary">Save settings</button>
+</form>
+<form class="card" method="post" action="{{ url_for('settings.password') }}" data-ajax>
+  <h2>Change password</h2><p class="muted">Signed in as {{ user.email }}</p>
+  <label>Current password<input name="current" type="password" required autocomplete="current-password"></label>
+  <label>New password<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+  <label>Confirm new password<input name="confirm" type="password" required minlength="8" autocomplete="new-password"></label>
+  <p class="form-error" role="alert"></p><button class="btn primary">Update password</button>
+</form>
+</section>
+{% endblock %}
